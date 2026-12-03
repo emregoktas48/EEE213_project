@@ -1,0 +1,27 @@
+Python 3.13.18, NumPy 2.5.3, SciPy 1.18.1, Matplotlib 3.11.2
+V_S = 5.0 V, R = 1000 ohm, C = 100 uF, tau = R*C = 0.1 s, final time t = 0.1 s
+exact v(0.1 s) = V_S*(1 - e^-1) = 3.1606027941 V
+
+== finite-difference check of dg/dv (h_fd = 1e-6 V) ==
+v = 0.0 V: hand -10.000000 1/s, finite difference -10.000000 1/s, difference 3.2e-09 1/s
+v = 2.5 V: hand -10.000000 1/s, finite difference -10.000000 1/s, difference 3.2e-09 1/s
+v = 4.9 V: hand -10.000000 1/s, finite difference -10.000000 1/s, difference 1.4e-09 1/s
+largest difference: 3.2e-09 1/s
+
+== step-size table: v at t = 0.1 s ==
+   h (s) |   Euler v (V)  error (V)  ratio |     RK4 v (V)  error (V)  ratio
+  0.0200 |    3.36160000   2.01e-01      - |  3.1605738094   2.90e-05      -
+  0.0100 |    3.25660780   9.60e-02   2.09 |  3.1606011279   1.67e-06  17.40
+  0.0050 |    3.20757039   4.70e-02   2.04 |  3.1606026943   9.99e-08  16.68
+  0.0025 |    3.18383780   2.32e-02   2.02 |  3.1606027880   6.11e-09  16.34
+observed order (last halving): Euler p = 1.02, RK4 p = 4.03
+
+== independent check ==
+solve_ivp (DOP853, rtol 1e-12): v(0.1 s) = 3.1606027941 V
+result (RK4, h = 0.01 s):       v(0.1 s) = 3.1606011279 V
+difference RK4 - exact: -1.7e-06 V; RK4 - solve_ivp: -1.7e-06 V
+charging current at t = tau: i = (V_S - v)/R = 1.8394 mA
+time to reach 99 % of V_S (exact): 0.4605 s = 4.61 tau
+limitation, C tolerance +-20 %: v(0.1 s) between 2.827 V (C + 20 %) and 3.567 V (C - 20 %)
+
+figure saved: figures/rc_charging.png
