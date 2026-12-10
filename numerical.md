@@ -76,7 +76,7 @@ The result agrees with the exact solution to within 1.7 µV (0.00005 %).
 
 ## 6. Interpretation
 
-**Physical meaning.** After one time constant (0.1 s) the capacitor holds 63.2 % of the source voltage, 3.16 V, and the current has fallen from 5 mA to 1.84 mA. It reaches 99 % of 5 V after 0.46 s (4.6 τ), so the capacitor can be treated as charged about 0.5 s after switch-on.
+**Physical meaning.** After one time constant (0.1 s) the capacitor holds 63.2 % of the source voltage, 3.16 V, and the current has fallen from 5.0 mA to 1.84 mA. It reaches 99 % of 5 V after 0.4605 s (4.61 τ), so the capacitor can be treated as charged about 0.5 s after switch-on.
 
 **Limitation.** The model uses the nominal capacitance. A typical 100 µF electrolytic capacitor has a ±20 % tolerance, which changes τ and moves v_C(0.1 s) between 2.827 V (C + 20 %) and 3.567 V (C − 20 %), far more than the numerical error. Leakage current, also ignored, would keep the final voltage slightly below 5 V.
 

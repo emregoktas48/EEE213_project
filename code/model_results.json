@@ -1,0 +1,86 @@
+{
+  "seed": 0,
+  "n_train": 806,
+  "n_test": 202,
+  "chosen": "Random forest",
+  "path_loss_exponent": 1.75752411766079,
+  "results": {
+    "Dummy (mean)": {
+      "params": {},
+      "cv_mae_mean": 7.135004643922042,
+      "cv_mae_sd": 0.29909196390575293,
+      "folds": [
+        7.08,
+        6.968,
+        6.891,
+        7.65,
+        7.087
+      ],
+      "test_mae": 6.8312477770480085,
+      "test_rmse": 8.55920983669921,
+      "lodo_mae_mean": 7.382057861846365,
+      "lodo_mae_sd": 2.330172094363549
+    },
+    "Linear (log-distance path loss)": {
+      "params": {},
+      "cv_mae_mean": 2.4995957583802264,
+      "cv_mae_sd": 0.11836740043815332,
+      "folds": [
+        2.329,
+        2.566,
+        2.625,
+        2.431,
+        2.547
+      ],
+      "test_mae": 2.43107289391287,
+      "test_rmse": 3.1460090304548625,
+      "lodo_mae_mean": 2.796744090939185,
+      "lodo_mae_sd": 2.11275091798496
+    },
+    "k-NN": {
+      "params": {
+        "n_neighbors": 5,
+        "weights": "uniform"
+      },
+      "cv_mae_mean": 2.208581816278397,
+      "cv_mae_sd": 0.13113670713236353,
+      "folds": [
+        2.058,
+        2.321,
+        2.367,
+        2.124,
+        2.172
+      ],
+      "test_mae": 2.058099257197791,
+      "test_rmse": 2.6463603211781592,
+      "lodo_mae_mean": 2.6803899162241147,
+      "lodo_mae_sd": 1.8447163793559078
+    },
+    "Random forest": {
+      "params": {
+        "max_depth": null,
+        "max_features": 1.0,
+        "min_samples_leaf": 1
+      },
+      "cv_mae_mean": 0.8155906226217178,
+      "cv_mae_sd": 0.06514463475166457,
+      "folds": [
+        0.776,
+        0.913,
+        0.835,
+        0.813,
+        0.741
+      ],
+      "test_mae": 0.644825159867394,
+      "test_rmse": 0.960393786165981,
+      "lodo_mae_mean": 3.467426930254568,
+      "lodo_mae_sd": 2.2369832595030332
+    }
+  },
+  "permutation_importance_db": {
+    "distance_m": 6.644848423114863,
+    "tp_dbm": 5.781532044763447,
+    "sf": 0.6179877077373217,
+    "bw_hz": 0.3019394247846926
+  }
+}

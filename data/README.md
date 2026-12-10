@@ -1,13 +1,38 @@
 # Data
 
-## Combined Cycle Power Plant (used on the model page)
+## Dataset used on the model page
 
-- **Source:** P. Tüfekci and H. Kaya, "Combined Cycle Power Plant," UCI Machine Learning Repository, 2014. https://archive.ics.uci.edu/dataset/294/combined+cycle+power+plant, doi:10.24432/C5002N
-- **Licence:** Creative Commons Attribution 4.0 International (CC BY 4.0)
-- **File in this repository:** `code/ccpp.csv`, converted from the original XLSX to CSV (header line + 9,568 rows), no other changes.
-- **Features:** AT ambient temperature (°C), V exhaust vacuum (cm Hg), AP ambient pressure (mbar), RH relative humidity (%).
-- **Target:** PE, net hourly electrical energy output of the plant (MW).
-- **Choice:** the power-plant data from Week 09, as allowed by the course; it is open, documented and has a physical target.
-- **Split:** first 7,654 rows training, last 1,914 rows test (course split).
+| | |
+|---|---|
+| Title | LoRa Field-Test P2P CAN Telemetry Dataset |
+| Creator | Ruben Croall |
+| Publisher | Kaggle, version 1 (published 2026-03-27) |
+| DOI / URL | https://doi.org/10.34740/kaggle/dsv/15388911 · https://www.kaggle.com/datasets/rubencroall/lora-can-telemetry-dataset |
+| Licence | Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/ |
+| Downloaded | 2026-12-10 |
 
-The numerical problem (RC charging) uses no dataset; its parameters are stated on [numerical.md](../numerical.md).
+**IEEE reference**
+
+[1] R. Croall, "LoRa Field-Test P2P CAN Telemetry Dataset," Kaggle, version 1, 2026. [Online]. Available: https://doi.org/10.34740/kaggle/dsv/15388911
+
+**How the licence conditions are met.** CC BY 4.0 allows reuse and redistribution if the creator is credited, the licence is linked, and changes are stated. The creator and licence are credited here and on the model and code pages.
+
+**Changes made.** The files were extracted unchanged from the Kaggle zip archive. `README_kaggle.md` is the creator's original README, renamed so that it does not clash with this file. No data file was edited. `code/model.py` removes lost packets and averages RSSI per configuration in memory.
+
+## Files
+
+| File | Content |
+|---|---|
+| `measurements.csv` | One row per transmitted packet (100800 rows). This is the file used by `code/model.py`. |
+| `packet_loss_by_config.csv` | Packet error rate per configuration. Not used. |
+| `manifest.csv` | Source-file index per configuration. Not used. |
+| `experiment_constants.csv` | Fixed campaign settings: frequency, coding rate, antennas and so on. |
+| `airtime_by_sf_bw_payload.csv` | Airtime lookup table. Not used. |
+| `README_kaggle.md` | Original dataset README by the creator. |
+
+The Week 10 slides use a different file, `code/ccpp.csv` (Combined Cycle Power Plant, UCI, CC BY 4.0, https://doi.org/10.24432/C5002N, converted from XLSX to CSV). It is not used on the model page.
+
+## Target and features
+
+- **Target:** `rssi` (dBm), averaged over the received packets of each configuration.
+- **Features:** `distance_m` (m), `sf` (spreading factor 7–12), `bw_hz` (Hz), `tp_dbm` (dBm).

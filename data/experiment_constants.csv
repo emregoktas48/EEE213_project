@@ -1,0 +1,26 @@
+name,value,unit,notes,source
+line_of_sight,1,binary,Transmitter and receiver are placed in line-of-sight on a straight road.,paper
+etsi_sub_band,P,,Selected ETSI sub-band for the measurements.,paper
+operational_band_min_hz,869400000,Hz,Lower edge of the selected operational band.,paper
+operational_band_max_hz,869650000,Hz,Upper edge of the selected operational band.,paper
+rf_frequency_hz,869400000,Hz,Radio frequency used in the Swedish test setup.,paper
+duty_cycle_limit_pct,10,percent,Maximum duty cycle used during the campaign.,paper
+preamble_symbols,8,symbols,Programmed preamble length used in the airtime model.,paper
+crc_enabled,0,binary,CRC disabled in the airtime formulation.,paper
+explicit_header_mode,1,binary,"Implicit header flag IH=0, so explicit header mode is used.",paper
+coding_rate,4/6,ratio,Fixed coding rate used across the campaign.,paper
+coding_rate_index,2,index,CR index used in the airtime equations.,paper
+pa_output,PA_BOOST,,High-power PA output used across the entire band.,paper
+antenna_type,isotropic,,Same antenna type used on transmitter and receiver.,paper
+antenna_tuned_range_mhz,860-890,MHz,Antenna tuning range in the Swedish setup.,paper
+can_bus_standard,CAN 2.0B,,CAN message format used for data generation.,paper
+can_identifier_bits,29,bits,Extended CAN identifier length.,paper
+can_payload_bytes,8,bytes,CAN payload size used by the generator.,paper
+distance_step_m,6.25,m,Measured distance increment.,paper
+distance_count,16,count,Distances from 6.25 m to 100 m.,paper
+distance_min_m,6.25,m,Minimum tested distance.,paper
+distance_max_m,100,m,Maximum tested distance.,paper
+target_packets_per_configuration,100,packets,Target CAN messages per configuration.,paper
+payload_size_min_bytes,34,bytes,Minimum LoRa payload size used in the airtime model.,paper
+payload_size_max_bytes,39,bytes,Maximum LoRa payload size used in the airtime model.,paper
+esp32_supply_voltage_v,3.3,V,ESP32 supply voltage used in the energy approximation.,paper

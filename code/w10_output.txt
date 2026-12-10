@@ -1,0 +1,60 @@
+﻿Python 3.14.4, NumPy 2.4.6, scikit-learn 1.9.1
+rows: training 7654, test 1914; validation part sizes: [1531, 1531, 1531, 1531, 1530]
+
+== 1. Baseline ==
+[training] mean PE 454.44 MW; [test] baseline MAE 14.72 MW
+
+== 2. Overfitting: max_depth -> [training] MAE and [validation] CV MAE (MW) ==
+depth | one tree: train, CV      | forest (100 trees): train, CV
+    1 |   7.35,   7.38           |   7.16,   7.18
+    2 |   5.06,   5.08           |   4.48,   4.57
+    3 |   4.00,   4.08           |   3.73,   3.79
+    4 |   3.58,   3.68           |   3.40,   3.46
+    6 |   3.03,   3.25           |   2.90,   3.05
+    8 |   2.61,   3.08           |   2.45,   2.82
+   10 |   2.07,   3.01           |   1.95,   2.65
+   12 |   1.41,   3.03           |   1.49,   2.54
+   15 |   0.61,   3.12           |   1.08,   2.48
+   20 |   0.06,   3.13           |   0.90,   2.46
+ None |   0.00,   3.15           |   0.88,   2.46
+[validation] best single-tree depth: 10 (CV MAE 3.01 MW)
+
+== 3. Grid search: 36 combinations x 5 folds = 180 fits ==
+  trees=300, max_features=2, max_depth=None: [validation] 2.36 ± 0.06
+  trees=100, max_features=2, max_depth=None: [validation] 2.36 ± 0.05
+  trees=300, max_features=2, max_depth=  20: [validation] 2.36 ± 0.06
+  trees=100, max_features=2, max_depth=  20: [validation] 2.37 ± 0.05
+  trees= 50, max_features=2, max_depth=  20: [validation] 2.38 ± 0.06
+  trees= 50, max_features=2, max_depth=None: [validation] 2.38 ± 0.05
+  trees=300, max_features=3, max_depth=None: [validation] 2.41 ± 0.06
+  trees=300, max_features=3, max_depth=  20: [validation] 2.41 ± 0.06
+  ... (all rows in code/w10_results.json)
+[validation] CV MAE by max_features (300 trees, max_depth=None):
+  max_features=1: 2.46 ± 0.05
+  max_features=2: 2.36 ± 0.06
+  max_features=3: 2.41 ± 0.06
+  max_features=4: 2.45 ± 0.05
+[validation] chosen: {'max_depth': None, 'max_features': 2, 'n_estimators': 300}, CV MAE 2.36 ± 0.06 MW
+
+== 4. Final model ==
+[training] MAE 0.84 MW
+[validation] CV MAE 2.36 ± 0.06 MW
+[test] MAE 2.26 MW (evaluated once), 85 % below the baseline
+[test] 90 % of hours within 4.85 MW; largest error 48.27 MW
+feature importance: AT 0.573, V 0.339, AP 0.066, RH 0.022
+
+== 5. Leakage checks ==
+test rows that copy a training row exactly: 16
+[test] MAE without those rows: 2.28 MW (1898 rows)
+[test] same model on a random 7654/1914 split: MAE 2.21 MW
+
+== 6. Extrapolation ==
+AT = 45 °C -> 433.93 MW; [training] max AT 37.11 °C, min PE 421.57 MW
+
+== 7. Classification: high output if PE >= 451.5 MW (training median) ==
+[validation] chosen: {'max_depth': 10, 'max_features': 4}, CV accuracy 0.963 ± 0.005
+[test] majority class (high): TP 958, FP 956, FN 0, TN 0; accuracy 0.501, precision 0.501, recall 1.000
+[test] temperature rule (AT < 20.6 °C -> high): TP 905, FP 70, FN 53, TN 886; accuracy 0.936, precision 0.928, recall 0.945
+[test] random forest classifier: TP 922, FP 24, FN 36, TN 932; accuracy 0.969, precision 0.975, recall 0.962
+
+wrote code/w10_results.json

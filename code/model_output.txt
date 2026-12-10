@@ -1,0 +1,151 @@
+﻿
+======================================================================
+0. Software versions
+======================================================================
+Python 3.14.4
+numpy 2.4.6 | pandas 3.0.3 | scikit-learn 1.9.1 | matplotlib 3.11.2
+SEED = 0
+
+======================================================================
+1. Data card numbers (raw packet-level file)
+======================================================================
+Packet rows: 100800 | columns: 20
+Configurations (distance, SF, BW, TP): 1008
+SF/BW/TP combinations per distance: 63
+Distances: 16 (6.25 m to 100.0 m)
+SF values: [7, 8, 9, 10, 11, 12]
+BW values (Hz): [62500, 125000, 250000, 500000]
+TP values (dBm): [2, 12, 20]
+Timestamp range: 2025-12-11 to 2026-02-22
+Constant rf_frequency_hz: 869400000 Hz
+Constant etsi_sub_band: P
+Constant coding_rate: 4/6 ratio
+Constant distance_step_m: 6.25 m
+Constant target_packets_per_configuration: 100 packets
+Distances measured on more than one date: 9 of 16 (6.25, 12.5, 25.0, 43.75, 56.25, 68.75, 75.0, 81.25, 93.75 m)
+
+======================================================================
+2. EDA checks
+======================================================================
+Missing values per column (non-zero only):
+airtime_ms    978
+Duplicated rows: 0
+Lost packets: 978 (0.97 % of rows); their payload_size_bytes is [0] but rssi is filled (mean -57.0 dBm) -> excluded
+Received packets kept: 99822
+RSSI range of received packets: -84 to -32 dBm (physically plausible: above receiver noise floor, below 20 dBm TX)
+Within-configuration RSSI sd: median 0.77 dB, mean 0.74 dB -> one row per configuration
+Total RSSI sd across all received packets: 8.82 dB
+Correlation of features with packet RSSI:
+distance_m   -0.662
+sf           -0.058
+bw_hz         0.066
+tp_dbm        0.641
+Dropped columns: rssi_corrected, kalman_rssi, sma_rssi (transforms of the target -> leakage); per_config, energy_*, timing columns, payload, airtime_ms (lookup of SF/BW/payload, redundant)
+Modelling table: 1008 rows (configurations) x 4 features; received packets per configuration: min 27, median 100, max 100
+Configurations with fewest received packets:
+  d=12.5 m, SF10, BW=62500 Hz, TP=20 dBm: 27 received, PER 0.73
+  d=37.5 m, SF10, BW=62500 Hz, TP=20 dBm: 38 received, PER 0.62
+  d=31.25 m, SF10, BW=62500 Hz, TP=20 dBm: 41 received, PER 0.59
+Target rssi_mean_dbm: mean -61.80 dBm, sd 8.80 dBm, range -79.97 to -36.92 dBm
+Mean RSSI per distance (dBm):
+distance_m
+6.25     -50.51
+12.50    -51.60
+18.75    -57.93
+25.00    -52.16
+31.25    -55.15
+37.50    -59.47
+43.75    -59.93
+50.00    -64.26
+56.25    -71.02
+62.50    -63.28
+68.75    -65.58
+75.00    -66.66
+81.25    -65.82
+87.50    -66.93
+93.75    -68.32
+100.00   -70.26
+Mean RSSI at TP = 2 dBm: -69.35 dBm
+Mean RSSI at TP = 12 dBm: -60.47 dBm
+Mean RSSI at TP = 20 dBm: -55.59 dBm
+
+======================================================================
+3. Split and folds
+======================================================================
+Random 80/20 split of configurations, random_state=0: train 806 rows, test 202 rows
+CV: KFold(n_splits=5, shuffle=True, random_state=0) on training rows only; metric MAE in dB
+
+======================================================================
+4. Models (pipelines, CV hyperparameter search)
+======================================================================
+Dummy (mean): grid size 1, best fixed settings, CV MAE 7.135 +/- 0.299 dB
+Linear (log-distance path loss): grid size 1, best fixed settings, CV MAE 2.500 +/- 0.118 dB
+k-NN: grid size 16, best {'n_neighbors': 5, 'weights': 'uniform'}, CV MAE 2.209 +/- 0.131 dB
+Random forest: grid size 32, best {'max_depth': None, 'max_features': 1.0, 'min_samples_leaf': 1}, CV MAE 0.816 +/- 0.065 dB  [best on grid edge: min_samples_leaf (= smallest allowed value)]
+Linear model coefficients: log10(d) -17.58 dB/decade, log2(BW) 0.637 dB/doubling, SF -0.430 dB/step, TP 0.763 dB/dB
+Fitted path-loss exponent n = 1.76 (free space: n = 2)
+Chosen model (lowest CV MAE): Random forest
+CV MAE gap to runner-up (k-NN): 1.39 dB = 21.4 fold-sd of the chosen model
+
+======================================================================
+5. Test set, evaluated once after all choices
+======================================================================
+Model                              | hyperparameters                                         | CV MAE (dB)     | test MAE | test RMSE
+Dummy (mean)                       | fixed settings                                          | 7.135 +/- 0.299 | 6.831    | 8.559
+Linear (log-distance path loss)    | fixed settings                                          | 2.500 +/- 0.118 | 2.431    | 3.146
+k-NN                               | n_neighbors=5, weights=uniform                          | 2.209 +/- 0.131 | 2.058    | 2.646
+Random forest                      | max_depth=None, max_features=1.0, min_samples_leaf=1    | 0.816 +/- 0.065 | 0.645    | 0.960
+Random forest test MAE is 90.6 % lower than the dummy (0.645 vs 6.831 dB)
+
+======================================================================
+6. Limitation check: leave-one-distance-out CV (training rows only)
+======================================================================
+Dummy (mean): leave-one-distance-out MAE 7.382 +/- 2.330 dB over 16 held-out distances (random-split CV: 7.135 dB)
+Linear (log-distance path loss): leave-one-distance-out MAE 2.797 +/- 2.113 dB over 16 held-out distances (random-split CV: 2.500 dB)
+k-NN: leave-one-distance-out MAE 2.680 +/- 1.845 dB over 16 held-out distances (random-split CV: 2.209 dB)
+Random forest: leave-one-distance-out MAE 3.467 +/- 2.237 dB over 16 held-out distances (random-split CV: 0.816 dB)
+
+======================================================================
+7. Diagnostics for the chosen model: Random forest
+======================================================================
+Learning curve (training rows | train MAE | validation MAE, dB):
+    64 | 0.811 | 2.238
+   147 | 0.568 | 1.626
+   230 | 0.457 | 1.263
+   312 | 0.390 | 1.107
+   395 | 0.350 | 0.990
+   478 | 0.331 | 0.902
+   561 | 0.313 | 0.861
+   644 | 0.297 | 0.816
+At 644 rows: train 0.297 dB, validation 0.816 dB, gap 0.519 dB; validation MAE fell 0.045 dB over the last step (561 -> 644 rows)
+Test residual y - y_hat: mean 0.098 dB, sd 0.958 dB, max |r| 6.217 dB
+Mean test residual per distance (dB, n):
+    6.25 m: -0.189 (n=12)
+   12.50 m: +0.270 (n=9)
+   18.75 m: -0.166 (n=5)
+   25.00 m: +0.031 (n=12)
+   31.25 m: +0.235 (n=17)
+   37.50 m: -0.202 (n=15)
+   43.75 m: +0.124 (n=14)
+   50.00 m: +0.158 (n=14)
+   56.25 m: -0.177 (n=11)
+   62.50 m: +0.231 (n=15)
+   68.75 m: +0.129 (n=9)
+   75.00 m: -0.291 (n=14)
+   81.25 m: +0.138 (n=14)
+   87.50 m: +0.220 (n=12)
+   93.75 m: -0.157 (n=13)
+  100.00 m: +0.875 (n=16)
+Largest |mean residual| excluding 100.0 m: 0.291 dB at 75.0 m
+Mean |residual| per transmit power (dB):
+tp_dbm
+2     0.761
+12    0.554
+20    0.621
+Permutation importance (rise in test MAE when shuffled, dB; n_repeats=30, random_state=0):
+  distance_m  6.645 +/- 0.227
+  tp_dbm      5.782 +/- 0.258
+  sf          0.618 +/- 0.052
+  bw_hz       0.302 +/- 0.034
+
+Saved figures to figures/ and results to code/model_results.json

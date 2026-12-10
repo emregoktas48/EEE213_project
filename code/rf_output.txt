@@ -1,4 +1,4 @@
-Python 3.13.18, NumPy 2.5.3, scikit-learn 1.9.1
+﻿Python 3.14.4, NumPy 2.4.6, scikit-learn 1.9.1
 rows: training 7654, test 1914
 validation part sizes in 5-fold CV: [1531, 1531, 1531, 1531, 1530]
 
