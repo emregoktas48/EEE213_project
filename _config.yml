@@ -1,0 +1,12 @@
+title: EEE213 Term Project
+description: RC charging solved with Euler and RK4, and LoRa signal strength predicted from link settings.
+baseurl: "/EEE213_project"
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: false
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default

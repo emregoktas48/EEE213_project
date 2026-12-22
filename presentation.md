@@ -1,3 +1,7 @@
+---
+title: Presentation
+---
+
 # Presentation
 
 [← Home](index.md)
@@ -16,14 +20,14 @@
 
 ## Final presentation (Week 15)
 
-The final presentation is a five-minute walkthrough of this site:
+The final presentation is a five-minute walkthrough of the [home page](index.md), one screen at a time:
 
 | Time | Content |
 |---|---|
-| 0:00–0:30 | Both abstracts ([home page](index.md)) |
-| 0:30–2:30 | [Numerical page](numerical.md): problem, method, step-size table, verification |
-| 2:30–4:30 | [Model page](model.md): data card, results table, diagnostics |
-| 4:30–5:00 | Limitations |
+| 0:00–0:30 | Introduction and both abstracts |
+| 0:30–2:30 | Numerical problem: circuit, methods, order check, result, limitation (details: [numerical page](numerical.md)) |
+| 2:30–4:30 | Data and model: dataset, four models, test results, limitation (details: [model page](model.md)) |
+| 4:30–5:00 | Closing |
 
 Video recording: *link to be added.*
 

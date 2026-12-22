@@ -1,3 +1,7 @@
+---
+title: Code, sources and AI use
+---
+
 # Code, sources and AI-use statement
 
 [← Home](index.md)
@@ -19,6 +23,7 @@ pip install -r requirements.txt
 
 - `code/model.py` also writes `figures/fig1`–`fig4` and `code/model_results.json`.
 - `code/numerical.py` writes `figures/rc_charging.png`.
+- Both also write the data of the interactive charts on the [home page](index.md) to `figures/data/` (JSON files), and take their figure colours from `code/figstyle.py`.
 
 **Software.** Python 3.14.4, numpy 2.4.6, pandas 3.0.3, scipy 1.18.1, scikit-learn 1.9.1, matplotlib 3.11.2 (pinned in `requirements.txt`).
 
@@ -49,15 +54,17 @@ pip install -r requirements.txt
 
 ## AI-use statement
 
-- **Tool and date.** Claude (Anthropic), used through Claude Code, in November–December 2026. The model page, model script and site update were done on 10 December 2026.
-- **Purpose.** To summarise the course slides and form requirements, explain concepts, and draft code and page text.
+- **Tool and date.** Claude (Anthropic), used through Claude Code, in November–December 2026. The model page, model script and site update were done on 10 December 2026. The form answers and the video script were drafted on 17 December 2026, and the site design between 20 and 22 December 2026.
+- **Purpose.** To summarise the course slides and form requirements, explain concepts, draft code and page text, and design the site.
 - **What was used.**
   - Claude drafted `code/numerical.py`, `code/rf.py`, `code/w10_eval.py` and `code/model.py`.
   - It also drafted the text of `model.md`, `index.md`, `presentation.md`, `code.md` and `data/README.md`.
   - It proposed the modelling choices: RSSI as the target, averaging to one row per configuration, the four models and the leave-one-distance-out check.
+  - It wrote the site design: the page layout and styles (`_layouts/`, `assets/css/`), the animated charts, circuit drawing and 3D views (`assets/js/`), and the figure colours (`code/figstyle.py`).
+  - It also drafted the script of my presentation video and my answers in the submission form.
 - **What was not used.**
   - The choice of dataset is my own.
-  - No number on the site was typed in by hand or by the AI. Every number comes from running the scripts on my own computer.
+  - No result on the site was invented by the AI. Every result comes from running the scripts on my own computer, and the charts on the home page read the files the scripts write.
 - **How it was checked.**
   - I ran every script myself. Running `code/model.py` twice gave identical output.
   - I compared each number on the pages with the output logs.

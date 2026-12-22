@@ -33,6 +33,9 @@ from sklearn.neighbors import KNeighborsRegressor
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import FunctionTransformer, StandardScaler
 
+import figstyle                # site colours for the figures (code/figstyle.py)
+
+figstyle.use()
 SEED = 0                       # the only seed; used for split, folds, RF, permutation
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "measurements.csv"
@@ -128,12 +131,13 @@ print(by_dist.round(2).to_string())
 fig, ax = plt.subplots(figsize=(6.4, 4.2))
 for tp, mk in zip([2, 12, 20], ["o", "s", "^"]):
     m = df[df.tp_dbm == tp].groupby("distance_m")[TARGET].mean()
-    ax.plot(m.index, m.values, marker=mk, label=f"TP = {tp} dBm")
+    ax.plot(m.index, m.values, marker=mk, color=figstyle.TP_COLOURS[tp],
+            label=f"TP = {tp} dBm")
 ax.set_xscale("log")
 ax.set_xlabel("Distance (m), log scale")
 ax.set_ylabel("Mean RSSI (dBm)")
 ax.set_title("Mean RSSI vs distance, averaged over SF and BW")
-ax.grid(True, which="both", alpha=0.3)
+ax.grid(True, which="both")
 ax.legend()
 fig.tight_layout()
 fig.savefig(FIG / "fig1_rssi_vs_distance.png", dpi=150)
@@ -263,13 +267,13 @@ print(f"At {sizes[-1]} rows: train {tr_mae[-1]:.3f} dB, validation {va_mae[-1]:.
       f"gap {gap:.3f} dB; validation MAE fell {va_mae[-2] - va_mae[-1]:.3f} dB over the "
       f"last step ({sizes[-2]} -> {sizes[-1]} rows)")
 fig, ax = plt.subplots(figsize=(6.4, 4.2))
-ax.plot(sizes, tr_mae, "o-", label="Training MAE")
-ax.plot(sizes, va_mae, "s-", label="Validation MAE (5-fold CV)")
+ax.plot(sizes, tr_mae, "o-", color=figstyle.MUTED, label="Training MAE")
+ax.plot(sizes, va_mae, "s-", color=figstyle.TURQUOISE, label="Validation MAE (5-fold CV)")
 ax.set_xscale("log")
 ax.set_xlabel("Training rows (configurations), log scale")
 ax.set_ylabel("MAE (dB)")
 ax.set_title(f"Learning curve - {chosen}")
-ax.grid(True, which="both", alpha=0.3)
+ax.grid(True, which="both")
 ax.legend()
 fig.tight_layout()
 fig.savefig(FIG / "fig2_learning_curve.png", dpi=150)
@@ -292,14 +296,16 @@ print(f"Largest |mean residual| excluding {band_mean.index.max()} m: "
 print("Mean |residual| per transmit power (dB):")
 print(band.assign(a=band.r.abs()).groupby("tp_dbm").a.mean().round(3).to_string())
 fig, ax = plt.subplots(figsize=(6.4, 4.2))
-ax.scatter(band.distance_m, band.r, s=12, alpha=0.5, label="Test configuration")
-ax.plot(band_mean.index, band_mean["mean"], "k_-", ms=14, lw=1,
+ax.scatter(band.distance_m, band.r, s=14, alpha=0.6, color=figstyle.TURQUOISE,
+           label="Test configuration")
+ax.plot(band_mean.index, band_mean["mean"], "_-", ms=14, lw=1.2,
+        color=figstyle.MAGENTA, mew=2,
         label="Mean residual per distance")
-ax.axhline(0, c="grey", lw=0.8)
+ax.axhline(0, c=figstyle.MUTED, lw=0.8)
 ax.set_xlabel("Distance (m)")
 ax.set_ylabel("Residual y - y_hat (dB)")
 ax.set_title(f"Test residuals vs distance - {chosen}")
-ax.grid(True, alpha=0.3)
+ax.grid(True)
 ax.legend()
 fig.tight_layout()
 fig.savefig(FIG / "fig3_residuals.png", dpi=150)
@@ -316,10 +322,10 @@ for j in order:
     print(f"  {FEATURES[j]:11s} {pi.importances_mean[j]:.3f} +/- {pi.importances_std[j]:.3f}")
 fig, ax = plt.subplots(figsize=(6.4, 3.6))
 ax.barh([FEATURES[j] for j in order][::-1], pi.importances_mean[order][::-1],
-        xerr=pi.importances_std[order][::-1], color="tab:blue")
+        xerr=pi.importances_std[order][::-1], color=figstyle.TURQUOISE, ecolor=figstyle.INK)
 ax.set_xlabel("Rise in test MAE when feature is shuffled (dB)")
 ax.set_title(f"Permutation importance - {chosen}")
-ax.grid(True, axis="x", alpha=0.3)
+ax.grid(True, axis="x")
 fig.tight_layout()
 fig.savefig(FIG / "fig4_permutation_importance.png", dpi=150)
 plt.close(fig)
@@ -330,4 +336,17 @@ out = {"seed": SEED, "n_train": len(X_tr), "n_test": len(X_te), "chosen": chosen
        "permutation_importance_db": {FEATURES[j]: pi.importances_mean[j] for j in order}}
 (ROOT / "code" / "model_results.json").write_text(
     json.dumps(out, indent=2, default=float), encoding="utf-8")
+# data for the animated charts on index.md (nothing printed): the curves of figure 1 and the MAEs above
+(FIG / "data").mkdir(exist_ok=True)
+story = {"distance_m": [float(d) for d in sorted(df.distance_m.unique())],
+         "rssi_by_tp": {str(tp): [round(float(v), 2) for v in df[df.tp_dbm == tp].groupby("distance_m")[TARGET].mean()]
+                        for tp in [2, 12, 20]},
+         "test_mae": {k: round(float(v["test_mae"]), 3) for k, v in results.items()},
+         "unseen_distance_mae": {k: round(float(v["lodo_mae_mean"]), 3) for k, v in results.items()},
+         "n_configs": len(df), "chosen": chosen}
+(FIG / "data" / "lora_story.json").write_text(json.dumps(story, separators=(",", ":")), encoding="utf-8")
+# and one row per configuration for the 3D point cloud at the start of the model part
+cfg = {"columns": FEATURES + [TARGET],
+       "rows": [[float(v) for v in r] for r in df[FEATURES + [TARGET]].round(2).itertuples(index=False)]}
+(FIG / "data" / "lora_configs.json").write_text(json.dumps(cfg, separators=(",", ":")), encoding="utf-8")
 print("\nSaved figures to figures/ and results to code/model_results.json")

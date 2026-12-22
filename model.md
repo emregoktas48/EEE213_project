@@ -1,5 +1,6 @@
 ---
 title: Model — Predicting LoRa received signal strength
+channel: 2
 ---
 
 [← Home](index.md)
@@ -9,6 +10,7 @@ title: Model — Predicting LoRa received signal strength
 **Task.** Regression: predict the mean received signal strength (RSSI, dBm) of a point-to-point LoRa link at 869.4 MHz from four configuration settings: distance (m), spreading factor (SF), bandwidth (Hz) and transmit power (dBm).
 **Error measure.** Mean absolute error (MAE) in dB.
 **Script.** Every number on this page is printed by `python code/model.py` (output: [`code/model_output.txt`](code/model_output.txt)).
+
 
 ## 1. Data card
 
@@ -46,16 +48,16 @@ title: Model — Predicting LoRa received signal strength
 Each model is a scikit-learn pipeline. Hyperparameters are chosen by `GridSearchCV` on MAE.
 
 - **Dummy**: predicts the training mean.
-- **Linear (log-distance path loss)**: features log10(d), log2(BW), SF and TP, then `LinearRegression`, with fixed settings. This is the textbook path-loss model RSSI = A − 10·n·log10(d).
-- **k-NN**: `StandardScaler` + `KNeighborsRegressor`; grid n_neighbors ∈ {1, 2, 3, 5, 8, 12, 20, 30} and weights ∈ {uniform, distance}.
-- **Random forest** (my Week 10 method): 300 trees, `random_state=0`; grid max_depth ∈ {4, 8, 16, None}, min_samples_leaf ∈ {1, 2, 4, 8} and max_features ∈ {0.5, 1.0}. The best min_samples_leaf = 1 sits at the grid edge, but 1 is the smallest allowed value.
+- **Linear (log-distance path loss)**: features $$\log_{10} d$$, $$\log_2 \text{BW}$$, SF and TP, then `LinearRegression`, with fixed settings. This is the textbook path-loss model $$\text{RSSI} = A - 10\,n\,\log_{10} d$$.
+- **k-NN**: `StandardScaler` + `KNeighborsRegressor`; grid `n_neighbors` ∈ {1, 2, 3, 5, 8, 12, 20, 30} and `weights` ∈ {uniform, distance}.
+- **Random forest** (my Week 10 method): 300 trees, `random_state=0`; grid `max_depth` ∈ {4, 8, 16, None}, `min_samples_leaf` ∈ {1, 2, 4, 8} and `max_features` ∈ {0.5, 1.0}. The best `min_samples_leaf` = 1 sits at the grid edge, but 1 is the smallest allowed value.
 
 | Model | Hyperparameters (chosen by CV) | CV MAE, mean ± sd (dB) | Test MAE (dB) | Test RMSE (dB) |
 |---|---|---|---|---|
 | Dummy (mean) | — | 7.135 ± 0.299 | 6.831 | 8.559 |
 | Linear (log-distance) | fixed | 2.500 ± 0.118 | 2.431 | 3.146 |
-| k-NN | n_neighbors = 5, uniform | 2.209 ± 0.131 | 2.058 | 2.646 |
-| **Random forest** | max_depth = None, min_samples_leaf = 1, max_features = 1.0 | **0.816 ± 0.065** | **0.645** | **0.960** |
+| k-NN | `n_neighbors` = 5, uniform | 2.209 ± 0.131 | 2.058 | 2.646 |
+| **Random forest** | `max_depth` = None, `min_samples_leaf` = 1, `max_features` = 1.0 | **0.816 ± 0.065** | **0.645** | **0.960** |
 
 *Table 1. All models use the same split, folds and metric. CV sd is over the 5 folds (ddof = 1).*
 
@@ -74,18 +76,18 @@ The linear model fits a path-loss exponent **n = 1.76**, close to the free-space
 
 *Figure 3. Test residuals y − ŷ (dB) against distance (m), with the mean residual per distance. The overall mean is +0.098 dB and the sd 0.958 dB. Per-distance means are at most 0.291 dB in size (largest at 75 m) except at 100 m (+0.875 dB, n = 16), the edge of the measured range.*
 
-**Residuals.** There is no trend with distance. At the largest distance the model under-predicts RSSI, because a forest cannot extrapolate beyond its training range. Errors are largest at TP = 2 dBm (mean |r| 0.761 dB, against 0.554 dB at 12 dBm and 0.621 dB at 20 dBm).
+**Residuals.** There is no trend with distance. At the largest distance the model under-predicts RSSI, because a forest cannot extrapolate beyond its training range. Errors are largest at TP = 2 dBm (mean absolute residual 0.761 dB, against 0.554 dB at 12 dBm and 0.621 dB at 20 dBm).
 
 ![Permutation importance](figures/fig4_permutation_importance.png)
 
-*Figure 4. Permutation importance: the rise in test MAE (dB) when one feature is shuffled (n_repeats = 30, random_state = 0). Distance and transmit power dominate.*
+*Figure 4. Permutation importance: the rise in test MAE (dB) when one feature is shuffled (`n_repeats` = 30, `random_state` = 0). Distance and transmit power dominate.*
 
 | Feature | Rise in test MAE (dB) |
 |---|---|
-| distance_m | 6.645 ± 0.227 |
-| tp_dbm | 5.782 ± 0.258 |
-| sf | 0.618 ± 0.052 |
-| bw_hz | 0.302 ± 0.034 |
+| `distance_m` | 6.645 ± 0.227 |
+| `tp_dbm` | 5.782 ± 0.258 |
+| `sf` | 0.618 ± 0.052 |
+| `bw_hz` | 0.302 ± 0.034 |
 
 *Table 2. Permutation importance on the 202 test rows. This shows what the model relies on, not cause and effect.*
 

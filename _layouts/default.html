@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.classList.add("js")</script>
+  <title>{{ page.title }} | {{ site.title }}</title>
+  <meta name="description" content="{{ site.description }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}?v=20261222c">
+</head>
+<body data-channel="{{ page.channel | default: 'none' }}">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="{{ '/' | relative_url }}">EEE213 term project</a>
+    <nav aria-label="Pages">
+      <a class="ch1" href="{{ '/#numerical' | relative_url }}">Numerical</a>
+      <a class="ch2" href="{{ '/#model' | relative_url }}">Model</a>
+      <a href="{{ '/#details' | relative_url }}">Details</a>
+    </nav>
+  </header>
+
+  <main id="main" class="page">
+{{ content }}
+  </main>
+
+  <footer class="foot">
+    <p>Pages: <a href="{{ '/' | relative_url }}">Home</a> · <a href="{{ '/numerical.html' | relative_url }}">Numerical problem</a> · <a href="{{ '/model.html' | relative_url }}">Data and model</a> · <a href="{{ '/presentation.html' | relative_url }}">Presentation</a> · <a href="{{ '/code.html' | relative_url }}">Code, sources and AI use</a></p>
+    <p>Code, data and output logs: <a href="https://github.com/emregoktas48/EEE213_project">github.com/emregoktas48/EEE213_project</a></p>
+  </footer>
+
+  <!-- KaTeX draws the formulas written as \( … \) and \[ … \] in the pages -->
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" defer></script>
+  <script src="{{ '/assets/js/viz3d.js' | relative_url }}?v=20261222c" defer></script>
+  <script src="{{ '/assets/js/charts.js' | relative_url }}?v=20261222c" defer></script>
+  <script src="{{ '/assets/js/diagrams.js' | relative_url }}?v=20261222c" defer></script>
+  <script src="{{ '/assets/js/site.js' | relative_url }}?v=20261222c" defer></script>
+</body>
+</html>

@@ -10,6 +10,7 @@ Methods: explicit Euler and classical fourth-order Runge-Kutta (RK4).
 Checks: order from step halving, finite-difference check of dg/dv,
 exact solution v(t) = V_S (1 - exp(-t/(R C))) and scipy solve_ivp (rtol 1e-12).
 """
+import json
 import sys
 from pathlib import Path
 import numpy as np
@@ -18,6 +19,7 @@ from scipy.integrate import solve_ivp
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import figstyle   # site colours for the figure (code/figstyle.py)
 
 # ---- parameters (all in one place) ----
 V_S = 5.0        # source voltage, V
@@ -128,21 +130,46 @@ def main():
     # 4. figure
     out = Path(__file__).resolve().parent.parent / "figures" / "rc_charging.png"
     out.parent.mkdir(exist_ok=True)
+    figstyle.use()
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(10, 4))
     tt = np.linspace(0, 5 * TAU, 400)
-    a1.plot(tt, exact(tt), "k-", lw=1.5, label="exact")
-    te, ve = euler(0.02, 5 * TAU); a1.plot(te, ve, "o--", ms=4, label="Euler, h = 0.02 s")
-    tr, vr = rk4(0.02, 5 * TAU); a1.plot(tr, vr, "s", ms=4, mfc="none", label="RK4, h = 0.02 s")
-    a1.axvline(TAU, color="grey", lw=0.8, ls=":")
-    a1.set_xlabel("time t (s)"); a1.set_ylabel("capacitor voltage v_C (V)")
-    a1.set_title("(a) RC charging, V_S = 5 V, tau = 0.1 s"); a1.legend(); a1.grid(alpha=0.3)
+    a1.plot(tt, exact(tt), "-", color=figstyle.INK, lw=1.5, label="exact")
+    te, ve = euler(0.02, 5 * TAU); a1.plot(te, ve, "o--", color=figstyle.ORANGE, lw=1.2, ms=4, label="Euler, h = 0.02 s")
+    tr, vr = rk4(0.02, 5 * TAU); a1.plot(tr, vr, "s", color=figstyle.YELLOW, ms=5, mfc="none", label="RK4, h = 0.02 s")
+    a1.axvline(TAU, color=figstyle.MUTED, lw=0.8, ls=":")
+    a1.set_xlabel("time t (s)"); a1.set_ylabel("capacitor voltage $v_C$ (V)")
+    a1.set_title(r"(a) RC charging, $V_S$ = 5 V, $\tau$ = 0.1 s"); a1.legend(); a1.grid()
     hs = np.array([r[0] for r in rows])
-    a2.loglog(hs, [r[2] for r in rows], "o-", label="Euler (slope 1)")
-    a2.loglog(hs, [r[4] for r in rows], "s-", label="RK4 (slope 4)")
-    a2.set_xlabel("step size h (s)"); a2.set_ylabel("|error| in v_C at t = 0.1 s (V)")
-    a2.set_title("(b) error against step size"); a2.legend(); a2.grid(alpha=0.3, which="both")
+    a2.loglog(hs, [r[2] for r in rows], "o-", color=figstyle.ORANGE, label="Euler (slope 1)")
+    a2.loglog(hs, [r[4] for r in rows], "s-", color=figstyle.YELLOW, mfc="none", label="RK4 (slope 4)")
+    a2.set_xticks(hs, [f"{h:g}" for h in hs]); a2.set_xticks([], minor=True)
+    a2.set_xlabel("step size h (s)"); a2.set_ylabel("|error| in $v_C$ at t = 0.1 s (V)")
+    a2.set_title("(b) error against step size"); a2.legend(); a2.grid(which="major")
     fig.tight_layout(); fig.savefig(out, dpi=150)
     print(f"\nfigure saved: figures/{out.name}")
+
+    # 5. data for the interactive 3D view on numerical.md (written to a file, nothing printed):
+    #    exact v_C(t) for capacitances across the +-20 % tolerance band
+    c_uf = np.linspace(80, 120, 21)                       # capacitance, uF
+    t_s = np.linspace(0, 5 * TAU, 51)                     # time, s
+    surface = [[round(float(exact_c(t, c * 1e-6)), 4) for t in t_s] for c in c_uf]
+    data = {"t_s": [round(float(t), 3) for t in t_s], "c_uf": [round(float(c), 1) for c in c_uf],
+            "v_c": surface, "t_question_s": T_END, "result_v": round(v_res, 5),
+            "band_v": [round(float(hi), 3), round(float(lo), 3)]}
+    jpath = out.parent / "data" / "rc_surface.json"
+    jpath.parent.mkdir(exist_ok=True)
+    jpath.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
+
+    # 6. data for the animated 2D charts on index.md (written to a file, nothing printed):
+    #    the same curves and errors as figure 1, plus the tolerance band
+    r = lambda a, n=5: [round(float(x), n) for x in a]
+    story = {"t_exact": r(tt[::4], 4), "v_exact": r(exact(tt[::4])),
+             "t_euler": r(te, 4), "v_euler": r(ve), "t_rk4": r(tr, 4), "v_rk4": r(vr),
+             "v_c_plus20": r(exact_c(tt[::4], 1.2 * C)), "v_c_minus20": r(exact_c(tt[::4], 0.8 * C)),
+             "h": [r_[0] for r_ in rows], "err_euler": [float(r_[2]) for r_ in rows],
+             "err_rk4": [float(r_[4]) for r_ in rows], "order": [round(float(pe), 2), round(float(pr), 2)],
+             "t_question_s": T_END, "result_v": round(v_res, 5), "band_v": [round(float(hi), 3), round(float(lo), 3)]}
+    (out.parent / "data" / "rc_story.json").write_text(json.dumps(story, separators=(",", ":")), encoding="utf-8")
 
 
 if __name__ == "__main__":
