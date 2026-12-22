@@ -29,6 +29,6 @@ The final presentation is a five-minute walkthrough of the [home page](index.md)
 | 2:30–4:30 | Data and model: dataset, four models, test results, limitation (details: [model page](model.md)) |
 | 4:30–5:00 | Closing |
 
-Video recording: *link to be added.*
+Video recording: [EEE213 Term Project (YouTube, 4:35)](https://youtu.be/StXdBjnYdfI)
 
 [← Home](index.md)
