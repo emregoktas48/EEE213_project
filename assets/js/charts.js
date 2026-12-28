@@ -130,11 +130,12 @@
     });
   }
   function hbars(f, rows, opt = {}) {
+    const show = opt.format || ((v) => v.toFixed(3));
     // rows: [label, value, color, yOffset]; bars grow from zero
     rows.forEach(([label, v, color, yc, h], i) => {
       const r = el("rect", { x: f.x(0), y: yc - h / 2, width: Math.max(0, f.x(v) - f.x(0)), height: h, fill: color, rx: 2, class: "grow" }, f.plot);
       r.style.setProperty("--delay", `${(opt.delay || 0) + i * (opt.step || 160)}ms`);
-      const t = text(f, v.toFixed(3), f.x(v) + 8 * k, yc + 4 * k, COL.ink, { delay: (opt.delay || 0) + i * (opt.step || 160) + 700 });
+      const t = text(f, show(v), f.x(v) + 8 * k, yc + 4 * k, COL.ink, { delay: (opt.delay || 0) + i * (opt.step || 160) + 700 });
       t.classList.add("value");
       if (label) el("text", { x: f.m.l - 10, y: yc + 4 * k, "text-anchor": "end", class: "tick bar-label" }, f.plot).textContent = label;
     });
@@ -143,7 +144,7 @@
   /* ---------- the six charts ---------- */
   const tAxis = { x: [0, 0.5], xticks: [0, 0.1, 0.2, 0.3, 0.4, 0.5].map((v) => [v, v.toFixed(1)]), xlabel: "time t (s)",
     y: [0, 5.2], yticks: [0, 1, 2, 3, 4, 5].map((v) => [v, String(v)]), ylabel: "capacitor voltage v_C (V)" };
-  const NAMES = { "Dummy (mean)": "Dummy (mean)", "Linear (log-distance path loss)": "Linear path loss", "k-NN": "k-NN", "Random forest": "Random forest" };
+  const NAMES = { "Dummy (median)": "Dummy (median)", "Linear (path-loss power law)": "Linear path loss", "k-NN": "k-NN", "SVR": "SVR", "Random forest": "Random forest", "Gradient boosting": "Gradient boosting" };
 
   const CHARTS = {
     "rc-curve"(fig, d) {
@@ -196,14 +197,14 @@
       });
     },
     "lora-lines"(fig, d) {
-      const f = frame(fig, { label: "Mean RSSI against distance for three transmit powers", xlog: true,
+      const f = frame(fig, { label: "Mean received power in nanowatts against distance for three transmit powers", xlog: true, ylog: true, ml: 70,
         x: [5.5, 115], xticks: [6.25, 12.5, 25, 50, 100].map((v) => [v, String(v)]), xlabel: "distance (m), log scale",
-        y: [-82, -38], yticks: [-80, -70, -60, -50, -40].map((v) => [v, String(v)]), ylabel: "mean RSSI (dBm)", mr: 84 });
-      ["20", "12", "2"].forEach((tp, i) => {
-        const ys = d.rssi_by_tp[tp], col = COL.tp[2 - i];
+        y: [0.01, 200], yticks: [0.01, 0.1, 1, 10, 100].map((v) => [v, String(v)]), ylabel: "received power (nW), log scale", mr: 96 });
+      d.power_by_tp_nw.slice().reverse().forEach(({ tp, nw: ys }, i) => {
+        const col = COL.tp[2 - i];
         line(f, d.distance_m, ys, col, { delay: i * 500, dur: 1500 });
         points(f, d.distance_m, ys, col, { r: 3.4, delay: i * 500, step: 90 });
-        text(f, `TP ${tp} dBm`, f.x(d.distance_m.at(-1)) + 8 * k, f.y(ys.at(-1)) + 4 * k, col, { delay: i * 500 + 1500 });
+        text(f, `sent: ${tp}`, f.x(d.distance_m.at(-1)) + 8 * k, f.y(ys.at(-1)) + 4 * k, col, { delay: i * 500 + 1500 });
       });
       const dip = d.distance_m.indexOf(56.25);
       if (dip >= 0) {
@@ -213,25 +214,25 @@
     },
     "lora-mae"(fig, d) {
       const names = Object.keys(d.test_mae);
-      const f = frame(fig, { label: "Test MAE of the four models", ml: 130, mr: 70, x: [0, 7.6],
-        xticks: [0, 1, 2, 3, 4, 5, 6, 7].map((v) => [v, String(v)]), xlabel: "test MAE (dB)", y: [0, 1] });
+      const f = frame(fig, { label: "Test MAE of the dummy and the five models", ml: 130, mr: 70, x: [0, 4],
+        xticks: [0, 1, 2, 3, 4].map((v) => [v, String(v)]), xlabel: "test MAE (nW)", y: [0, 1] });
       const top = f.m.t + 14, gap = (f.H - f.m.b - top) / names.length;
       hbars(f, names.map((n, i) => [NAMES[n] || n, d.test_mae[n], n === d.chosen ? COL.ch2 : COL.grey, top + gap * (i + 0.5), Math.min(46 * k, gap * 0.6)]),
         { step: 260 });
     },
     "lora-unseen"(fig, d) {
       const names = Object.keys(d.test_mae).filter((n) => !/dummy/i.test(n));
-      const f = frame(fig, { label: "MAE at measured and at held-out distances", ml: 130, mr: 70, x: [0, 4],
-        xticks: [0, 1, 2, 3, 4].map((v) => [v, String(v)]), xlabel: "MAE (dB)", y: [0, 1] });
-      const top = f.m.t + 46 * k, gap = (f.H - f.m.b - top) / names.length, h = Math.min(26 * k, gap * 0.34);
+      const f = frame(fig, { label: "Typical relative error at measured and at held-out distances", ml: 130, mr: 70, x: [0, 90],
+        xticks: [0, 20, 40, 60, 80].map((v) => [v, String(v)]), xlabel: "typical (median) error, % of the true power", y: [0, 1] });
+      const top = f.m.t + 6 * k, gap = (f.H - f.m.b - top) / names.length, h = Math.min(26 * k, gap * 0.34);
       const rows = [];
       names.forEach((n, i) => {
         const yc = top + gap * (i + 0.5);
-        rows.push([NAMES[n] || n, d.test_mae[n], COL.ch2, yc - h * 0.6, h]);
-        rows.push(["", d.unseen_distance_mae[n], COL.ch3, yc + h * 0.6, h]);
+        rows.push([NAMES[n] || n, d.cv_rel[n], COL.ch2, yc - h * 0.6, h]);
+        rows.push(["", d.unseen_distance_rel[n], COL.ch3, yc + h * 0.6, h]);
       });
-      hbars(f, rows, { step: 200 });
-      legend(f, [["measured distance (test)", COL.ch2, "box"], ["held-out distance", COL.ch3, "box"]]);
+      hbars(f, rows, { step: 200, format: (v) => `${v.toFixed(1)} %` });
+      legend(f, [["measured distance", COL.ch2, "box"], ["held-out distance", COL.ch3, "box"]]);
     },
   };
 

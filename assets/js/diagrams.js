@@ -143,7 +143,7 @@
     el("rect", { x: X(1) - 6, y: Y(v) - 6, width: 12, height: 12, fill: C("--screen"), stroke: CH1, "stroke-width": 2.4 }, s);
   }
 
-  /* ---------- the four models, on the same made-up points ---------- */
+  /* ---------- the dummy and the five models, on the same made-up points ---------- */
   const PTS = [[14, 18], [30, 15], [46, 30], [62, 22], [80, 38], [96, 36], [112, 52], [128, 74], [144, 50], [162, 60], [180, 66]];
   function model(kind) {
     return (fig) => {
@@ -161,11 +161,20 @@
       dots();
       if (kind === "dummy") el("path", { d: "M6,42H190", ...stroke }, s);
       if (kind === "linear") el("path", { d: "M6,12L190,72", ...stroke }, s);
+      if (kind === "svr") {
+        const wave = "M6,14C40,16 60,24 88,38S118,66 136,64S164,54 190,66";
+        el("path", { d: wave, fill: "none", stroke: CH2, "stroke-width": 20, opacity: 0.18 }, s);
+        el("path", { d: wave, ...stroke }, s);
+      }
+      if (kind === "boosting") {
+        el("path", { d: "M6,24H104V60H190", ...stroke, "stroke-width": 1.4, opacity: 0.5 }, s);
+        el("path", { d: "M6,18H22V15H38V30H54V22H71V37H104V52H120V74H136V50H153V60H171V66H190", ...stroke }, s);
+      }
       if (kind === "forest") el("path", { d: "M6,17H38V27H71V37H104V52H120V73H136V51H153V63H190", ...stroke }, s);
     };
   }
 
   const DRAW = { "rc-circuit": circuit, "euler-step": eulerStep, "rk4-step": rk4Step,
-    "m-dummy": model("dummy"), "m-linear": model("linear"), "m-knn": model("knn"), "m-forest": model("forest") };
+    "m-dummy": model("dummy"), "m-linear": model("linear"), "m-knn": model("knn"), "m-svr": model("svr"), "m-boosting": model("boosting"), "m-forest": model("forest") };
   document.querySelectorAll("figure.diagram[data-diagram]").forEach((fig) => DRAW[fig.dataset.diagram]?.(fig));
 })();

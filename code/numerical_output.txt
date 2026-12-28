@@ -8,6 +8,11 @@ v = 2.5 V: hand -10.000000 1/s, finite difference -10.000000 1/s, difference 3.2
 v = 4.9 V: hand -10.000000 1/s, finite difference -10.000000 1/s, difference 1.4e-09 1/s
 largest difference: 3.2e-09 1/s
 
+== first step by hand, h = 0.01 s, from v = 0 V ==
+Euler: slope 50.0000 V/s -> v(0.01 s) = 0.500000 V
+RK4: k1 = 50.0000, k2 = 47.5000, k3 = 47.6250, k4 = 45.2375 V/s -> v(0.01 s) = 0.475813 V
+exact: v(0.01 s) = 0.475813 V
+
 == step-size table: v at t = 0.1 s ==
    h (s) |   Euler v (V)  error (V)  ratio |     RK4 v (V)  error (V)  ratio
   0.0200 |    3.36160000   2.01e-01      - |  3.1605738094   2.90e-05      -

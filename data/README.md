@@ -17,7 +17,7 @@
 
 **How the licence conditions are met.** CC BY 4.0 allows reuse and redistribution if the creator is credited, the licence is linked, and changes are stated. The creator and licence are credited here and on the model and code pages.
 
-**Changes made.** The files were extracted unchanged from the Kaggle zip archive. `README_kaggle.md` is the creator's original README, renamed so that it does not clash with this file. No data file was edited. `code/model.py` removes lost packets and averages RSSI per configuration in memory.
+**Changes made.** The files were extracted unchanged from the Kaggle zip archive. `README_kaggle.md` is the creator's original README, renamed so that it does not clash with this file. No data file was edited. In memory, `code/model.py` removes lost packets, converts power from dBm to real units (nW and mW) and bandwidth from Hz to kHz, and averages the received power per configuration.
 
 ## Files
 
@@ -34,5 +34,5 @@ The Week 10 slides use a different file, `code/ccpp.csv` (Combined Cycle Power P
 
 ## Target and features
 
-- **Target:** `rssi` (dBm), averaged over the received packets of each configuration.
-- **Features:** `distance_m` (m), `sf` (spreading factor 7–12), `bw_hz` (Hz), `tp_dbm` (dBm).
+- **Target:** received power (nW), converted from `rssi` (dBm) with P(mW) = 10^(P(dBm)/10) and averaged over the received packets of each configuration.
+- **Features:** `distance_m` (m), `sf` (spreading factor 7–12), bandwidth (kHz, from `bw_hz`), transmit power (mW, from `tp_dbm`).

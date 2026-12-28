@@ -314,6 +314,12 @@ body[data-channel="home"] .page { padding-top: 0; padding-bottom: 0; }
 .cells { display: grid; background: var(--screen); border: 1px solid #3b4247; border-radius: 10px; overflow: hidden; }
 .cells.two { grid-template-columns: 1fr 1fr; }
 .cells.four { grid-template-columns: repeat(4, 1fr); }
+.cells.six { grid-template-columns: repeat(3, 1fr); }
+.cells.six .cell { padding: 0.8rem 1.2rem 0.6rem; }
+.cells.six .cell:nth-child(3n + 1) { border-left: 0; }
+.cells.six .cell:nth-child(n + 4) { border-top: 1px solid #3b4247; }
+.cells.six .diagram { margin: 0.3rem 0 0.4rem; }
+.cells.six .diagram svg { max-height: 11vh; }
 .cell { padding: 1.1rem 1.4rem 1rem; min-width: 0; }
 .cell + .cell { border-left: 1px solid #3b4247; }
 .cell h4 { margin: 0 0 0.3rem; font-size: 1.15rem; font-weight: 680; line-height: 1.2; }
@@ -417,6 +423,7 @@ figure.chart figcaption { margin-top: 0.4rem; padding: 0 0.3rem; }
 }
 .story .limitation h3 { color: var(--ch3); margin-top: 0; }
 .story .limitation { margin-left: 0; padding-left: 1rem; }
+#model .limitation, #model .limitation p { max-width: none; }
 
 /* text blocks fade in as they come into view (only when scripts run) */
 .js .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.7s ease, transform 0.7s ease; }
@@ -435,6 +442,7 @@ figure.chart figcaption { margin-top: 0.4rem; padding: 0 0.3rem; }
   font-size: 1.15rem; font-weight: 600; font-stretch: 106%; color: var(--ink);
 }
 .pagelist a:hover { color: var(--ch2-text); }
+.pagelist li p { margin: -0.3rem 0 0.8rem; color: var(--muted); font-size: 0.95rem; }
 .pagelist a[href*="numerical"]::before,
 .pagelist a[href*="model"]::before {
   content: ""; display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 50%;
@@ -455,7 +463,10 @@ figure.chart figcaption { margin-top: 0.4rem; padding: 0 0.3rem; }
   .panel { min-height: 0; padding: 2.2rem 0; }
   .two-col, .cells.two, .model-notes { grid-template-columns: 1fr; gap: 1.6rem; }
   .cells.two { gap: 0; }
-  .cells.four { grid-template-columns: 1fr 1fr; }
+  .cells.four, .cells.six { grid-template-columns: 1fr 1fr; }
+  .cells.six .cell:nth-child(odd) { border-left: 0; }
+  .cells.six .cell:nth-child(even) { border-left: 1px solid #3b4247; }
+  .cells.six .cell:nth-child(n + 3) { border-top: 1px solid #3b4247; }
   .cell { padding: 1rem; }
   .cells.two .cell + .cell { border-left: 0; border-top: 1px solid #3b4247; }
   .cells.four .cell:nth-child(odd) { border-left: 0; }

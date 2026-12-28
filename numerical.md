@@ -8,6 +8,17 @@ channel: 1
 Every number on this page is printed by `python code/numerical.py` (complete log: [code/numerical_output.txt](code/numerical_output.txt)).
 
 
+## 0. Terms
+
+| Term | Meaning |
+|---|---|
+| ODE | Ordinary differential equation: it gives the rate of change of a quantity, here how fast the capacitor voltage rises (V/s), instead of the quantity itself. |
+| Time constant, $$\tau$$ | $$\tau = RC$$. It sets the speed of charging: a larger resistor or capacitor charges more slowly. |
+| Step size, $$h$$ | How far the method jumps forward in time in one step (s). |
+| Explicit method | Computes the next voltage only from values that are already known. |
+| Order | How fast the error shrinks with $$h$$. Halving $$h$$ divides the error by about $$2^1 = 2$$ for order 1 and by $$2^4 = 16$$ for order 4. |
+| `solve_ivp` | SciPy's ready-made ODE solver, used here as an independent check. |
+
 ## 1. Problem statement
 
 **Model and assumptions.** A series RC circuit is connected to an ideal DC source at t = 0. The resistor and capacitor are ideal and constant (no leakage current, no series resistance in the capacitor, no tolerance), the source has no internal resistance, the circuit is lumped and the capacitor is empty at t = 0.
@@ -31,6 +42,8 @@ Each side is a current in A.
 
 ## 2. Derivation
 
+In words: the empty capacitor feels the full source voltage, so it charges fast. As it fills, less voltage is left across the resistor, the current falls, and charging slows down.
+
 Dividing the equation by C gives the form solved by Euler and RK4, with one state variable:
 
 $$\frac{dv_C}{dt} = g(t, v_C) = \frac{V_S - v_C}{RC} \quad (\text{V/s}), \qquad v_C(0) = 0\ \text{V}$$
@@ -49,6 +62,18 @@ Exact solution, used only as an independent check: $$v_C(t) = V_S\left(1 - e^{-t
 - **Start:** $$t = 0$$ s, $$v_C = 0$$ V. **Final time:** 0.1 s.
 - **Step sizes:** $$h$$ = 0.02, 0.01, 0.005 and 0.0025 s (5 to 40 steps); each halving shows the order of the method.
 - **Reported result:** RK4 with $$h = 0.01$$ s (10 steps).
+
+**Difference between the two.** Euler measures the slope once, at the start of the step, and follows it to the end. The true slope falls during the step, so Euler ends too high. RK4 measures the slope four times (start, twice in the middle, end) and takes a weighted average.
+
+**The first step by hand** ($$h = 0.01$$ s, starting from $$v_C = 0$$ V):
+
+| Method | Slopes (V/s) | $$v_C(0.01\ \text{s})$$ (V) |
+|---|---|---|
+| Euler | (5 − 0) / 0.1 = 50.0000 | 0.01 × 50 = 0.500000 |
+| RK4 | $$k_1$$ = 50.0000, $$k_2$$ = 47.5000, $$k_3$$ = 47.6250, $$k_4$$ = 45.2375 | 0.475813 |
+| Exact | – | 0.475813 |
+
+After a single step Euler is already visibly too high, while RK4 agrees with the exact value in all six decimals shown.
 
 ## 4. Results
 
@@ -69,9 +94,11 @@ Step-size table, $$v_C$$ at $$t = 0.1$$ s (error = absolute difference between n
 
 ## 5. Verification
 
+Three independent checks: does the error shrink as the theory says, is the hand-derived derivative right, and do other methods give the same answer?
+
 **Order check (step halving).** Halving $$h$$ divides the Euler error by 2.09, 2.04, 2.02 (observed order 1.02) and the RK4 error by 17.40, 16.68, 16.34 (observed order 4.03), as expected for orders 1 and 4.
 
-**Finite-difference check of $$\partial g/\partial v_C$$** ($$h = 10^{-6}$$ V, at $$v_C$$ = 0, 2.5 and 4.9 V): hand value $$-10\ \text{s}^{-1}$$, largest difference $$3.2 \times 10^{-9}\ \text{s}^{-1}$$.
+**Finite-difference check of $$\partial g/\partial v_C$$.** The derivative is also estimated by changing $$v_C$$ a little and seeing how much $$g$$ changes ($$h = 10^{-6}$$ V, at $$v_C$$ = 0, 2.5 and 4.9 V): hand value $$-10\ \text{s}^{-1}$$, largest difference $$3.2 \times 10^{-9}\ \text{s}^{-1}$$.
 
 **Independent check.**
 

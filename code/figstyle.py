@@ -8,7 +8,7 @@ import matplotlib
 SCREEN, INK, MUTED, RULE = "#1d2124", "#e4e8ea", "#aeb7bd", "#444b51"
 YELLOW, ORANGE = "#f2c230", "#f08a3c"                      # numerical problem: RK4, Euler
 TURQUOISE, MAGENTA = "#2ec4b6", "#e45c9c"                  # model; reference values
-TP_COLOURS = {2: "#3aa59b", 12: "#2ec4b6", 20: "#a8ece5"}  # transmit power, dBm
+TP_COLOURS = {2: "#3aa59b", 12: "#2ec4b6", 20: "#a8ece5"}  # transmit power (dBm in the data file)
 
 
 def use():

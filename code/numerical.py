@@ -93,6 +93,15 @@ def main():
         print(f"v = {v:3.1f} V: hand {dg_dv(0.0, v):.6f} 1/s, finite difference {fd:.6f} 1/s, difference {diff:.1e} 1/s")
     print(f"largest difference: {worst:.1e} 1/s")
 
+    # 1b. the first step written out, so that it can be followed by hand
+    h1 = 0.01
+    k1 = g(0.0, 0.0); k2 = g(h1 / 2, h1 / 2 * k1); k3 = g(h1 / 2, h1 / 2 * k2); k4 = g(h1, h1 * k3)
+    print(f"\n== first step by hand, h = {h1} s, from v = 0 V ==")
+    print(f"Euler: slope {k1:.4f} V/s -> v({h1} s) = {h1 * k1:.6f} V")
+    print(f"RK4: k1 = {k1:.4f}, k2 = {k2:.4f}, k3 = {k3:.4f}, k4 = {k4:.4f} V/s -> "
+          f"v({h1} s) = {h1 / 6 * (k1 + 2 * k2 + 2 * k3 + k4):.6f} V")
+    print(f"exact: v({h1} s) = {exact(h1):.6f} V")
+
     # 2. step-size table
     print(f"\n== step-size table: v at t = {T_END} s ==")
     print(f"{'h (s)':>8} | {'Euler v (V)':>13} {'error (V)':>10} {'ratio':>6} | {'RK4 v (V)':>13} {'error (V)':>10} {'ratio':>6}")

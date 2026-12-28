@@ -63,21 +63,22 @@
     };
   }
 
-  // LoRa: one point per measured configuration; x = distance (log), z = transmit power, y = mean RSSI.
+  // LoRa: one point per measured configuration; x = distance (log), z = transmit power (log), y = mean received power (log).
   function loraCloud(d) {
     const col = Object.fromEntries(d.columns.map((n, i) => [n, i]));
     const lo = Math.log10(6.25), hi = Math.log10(100);
-    const yLo = -82, yHi = -34;
+    const yLo = -2, yHi = 2.4;                    // log10 of the power in nW: 0.01 to 250 nW
+    const zLo = Math.log10(1.585), zHi = 2;       // log10 of the transmit power in mW
     const ramp = (sf) => {
       const t = (sf - 7) / 5;
       return t < 0.5 ? mix("#127a71", COL.ch2, t / 0.5) : mix(COL.ch2, "#d2f6f1", (t - 0.5) / 0.5);
     };
     const points = d.rows.map((r) => {
-      const dist = r[col.distance_m], sf = r[col.sf], bw = r[col.bw_hz], tp = r[col.tp_dbm], y = r[col.rssi_mean_dbm];
+      const dist = r[col.distance_m], sf = r[col.sf], bw = r[col.bw_khz], tp = r[col.tp_mw], y = r[col.rx_power_nw];
       return {
-        p: [toUnit(Math.log10(dist), lo, hi), toUnit(y, yLo, yHi), toUnit(tp, 2, 20)],
+        p: [toUnit(Math.log10(dist), lo, hi), toUnit(Math.log10(y), yLo, yHi), toUnit(Math.log10(tp), zLo, zHi)],
         r: 2.4, color: ramp(sf),
-        tip: `${fmt(dist, 2)} m, SF${sf}, ${bw / 1000} kHz, ${tp} dBm<br>RSSI ${fmt(y, 2)} dBm`,
+        tip: `${fmt(dist, 2)} m, SF${sf}, ${bw} kHz<br>sent ${tp === 1.585 ? 1.58 : tp} mW<br>received ${Number(y.toPrecision(3))} nW`,
       };
     });
     return {
@@ -85,8 +86,8 @@
       legend: { title: "SF", items: [7, 8, 9, 10, 11, 12].map((sf) => [String(sf), ramp(sf)]) },
       axes: {
         x: { label: "distance (m)", ticks: [6.25, 12.5, 25, 50, 100].map((v) => [toUnit(Math.log10(v), lo, hi), String(v)]) },
-        y: { label: "RSSI (dBm)", ticks: [-80, -70, -60, -50, -40].map((v) => [toUnit(v, yLo, yHi), fmt(v, 0)]) },
-        z: { label: "TP (dBm)", ticks: [2, 12, 20].map((v) => [toUnit(v, 2, 20), String(v)]) },
+        y: { label: "received (nW)", ticks: [0.01, 0.1, 1, 10, 100].map((v) => [toUnit(Math.log10(v), yLo, yHi), String(v)]) },
+        z: { label: "sent (mW)", ticks: [1.58, 15.85, 100].map((v) => [toUnit(Math.log10(v), zLo, zHi), String(v)]) },
       },
     };
   }
